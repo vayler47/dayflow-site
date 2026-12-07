@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DayFlow · Connexion</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .btn{display:inline-block;margin:18px 0 8px;padding:14px 22px;border-radius:14px;background:#3d3ad8;color:#fff;text-decoration:none;font-weight:700;font-size:17px}
+  .err{color:#c2364e;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">D</div><h1 id="title">Ouverture de DayFlow…</h1></header>
+<p id="msg">Si l'app ne s'ouvre pas toute seule, touche le bouton ci-dessous (sur le téléphone où DayFlow est installé).</p>
+<p><a class="btn" id="open" href="dayflow://connexion">Ouvrir DayFlow</a></p>
+<p class="sub">If the app doesn't open by itself, tap the button above on the phone where DayFlow is installed.</p>
+</main>
+<script>
+  // Le lien reçu par e-mail arrive ici avec ses informations de connexion
+  // (après « ? » ou « # »). On les transmet à l'app DayFlow, qui termine la
+  // connexion. Rien n'est enregistré ni envoyé par cette page.
+  (function () {
+    var params = [location.search.replace(/^\?/, ''), location.hash.replace(/^#/, '')]
+      .filter(Boolean).join('&');
+    var target = 'dayflow://connexion' + (params ? '?' + params : '');
+    var link = document.getElementById('open');
+    link.href = target;
+    if (/error/.test(params)) {
+      var q = new URLSearchParams(params);
+      document.getElementById('title').textContent = 'Lien expiré ou déjà utilisé';
+      var m = document.getElementById('msg');
+      m.className = 'err';
+      m.textContent = (q.get('error_description') || 'Ce lien ne fonctionne plus.') +
+        ' Demande un nouveau lien depuis l\'app DayFlow.';
+      link.style.display = 'none';
+      return;
+    }
+    // Sur Android, tentative d'ouverture automatique.
+    setTimeout(function () { location.href = target; }, 300);
+  })();
+</script>
+</body>
+</html>
